@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contratáctica OSM</title>
-<meta name="claude:search" content="Herramienta en español para Online Soccer Manager (OSM): eliges la formación y el plan de juego del rival, el árbitro, el campo y las medias de los dos equipos, pulsas Calcular y la página compara los tres duelos (tu ataque contra su defensa, medio contra medio, tu defensa contra su ataque), puntúa seis planteamientos y recomienda formación, plan, tácticas de línea, presión, estilo, tempo, entradas, marcaje y trampa del fuera de juego, con el porqué de cada ajuste. Muestra un campo con ambas alineaciones, una estimación de victoria, empate y derrota, una tabla de contratácticas por formación un análisis de cómo OSM decide los partidos y las ventajas legítimas que más suman (no hay trucos para ganar siempre).">
+<meta name="claude:search" content="Herramienta en español para Online Soccer Manager (OSM): subes una captura del informe del analista para rellenar los datos o eliges la formación y el plan de juego del rival, el árbitro, el campo y las medias de los dos equipos, pulsas Calcular y la página compara los tres duelos (tu ataque contra su defensa, medio contra medio, tu defensa contra su ataque), puntúa seis planteamientos y recomienda formación, plan, tácticas de línea, presión, estilo, tempo, entradas, marcaje y trampa del fuera de juego, con el porqué de cada ajuste. Muestra un campo con ambas alineaciones, una estimación de victoria, empate y derrota, una tabla de contratácticas por formación un análisis de cómo OSM decide los partidos y las ventajas legítimas que más suman (no hay trucos para ganar siempre).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -39,7 +39,12 @@ select,input[type=number]{font:16px Barlow,sans-serif;min-height:44px;border-rad
 .rt{display:grid;grid-template-columns:5.2em repeat(3,minmax(0,1fr));gap:6px;align-items:center;font-size:14px}
 .rt b{font-weight:600;text-align:center}
 .note{font-size:13px;color:#bcd6c3}
-button{font:700 20px "Barlow Condensed",sans-serif;min-height:52px;border:0;border-radius:10px;background:var(--rival);color:#fff;cursor:pointer}button:hover{filter:brightness(1.08)}
+button{font:700 20px "Barlow Condensed",sans-serif;min-height:52px;border:0;border-radius:10px;background:var(--rival);color:#fff;cursor:pointer}button:hover{filter:brightness(1.08)}button:disabled{opacity:.6;cursor:wait}
+button.sec{background:transparent;border:2px solid #fff;font-size:18px;min-height:46px}
+.an{background:#ffffff12;border-radius:10px;padding:12px}
+input[type=file]{font:15px Barlow,sans-serif;color:var(--chalk);min-height:44px;width:100%}
+input[type=file]::file-selector-button{font:600 15px Barlow,sans-serif;border:0;border-radius:8px;padding:8px 12px;margin-inline-end:10px;background:#fff;color:#0f4a29;cursor:pointer}
+textarea{font:16px Barlow,sans-serif;border-radius:8px;border:1px solid #ffffff33;padding:8px 10px;width:100%;resize:vertical}
 .stage{display:grid;gap:14px}
 svg.pitch{width:100%;height:auto;display:block;border-radius:14px}
 .res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px}
@@ -91,9 +96,16 @@ ul{padding-inline-start:1.2em;margin:0 0 1em}li{margin-bottom:.4em;max-width:70c
 <header class="band hero">
 <div class="wrap">
 <h1>Contratáctica OSM</h1>
-<p>Rellena los datos del rival en el panel, pulsa «Calcular cómo ganarle» y te digo cómo plantarte en Online Soccer Manager y por qué.</p>
+<p>Sube la captura del analista de datos o rellena los datos del rival en el panel, pulsa «Calcular cómo ganarle» y te digo cómo plantarte en Online Soccer Manager y por qué.</p>
 <div class="top">
 <form id="f" autocomplete="off">
+<fieldset class="an">
+<legend>Informe del analista</legend>
+<label>Capturas del informe o de la previa del partido<input type="file" id="anf" accept="image/*" multiple></label>
+<label>O pega el texto del informe<textarea id="ant" rows="2" placeholder="Formación, plan de juego, medias…"></textarea></label>
+<button type="button" id="anb" class="sec">Rellenar con el informe</button>
+<span class="note" id="ans" role="status"></span>
+</fieldset>
 <fieldset>
 <legend>El rival</legend>
 <label>Formación<select id="rf"></select></label>
@@ -407,7 +419,7 @@ function estimate(R,Ro,ven,Fm,Fr){
 /* ---------- Campo ---------- */
 function spots(c,mirror){
  const f=c.f,out=[],X=x=>mirror?1000-x:x;
- const col=(n,x,role,w)=>{const span=n<2?0:Math.min(500,(n-1)*125)*(.7+.4*w);
+ const col=(n,x,role,w)=>{const span=n<2?0:Math.min(430,(n-1)*125)*(.7+.4*w);
   for(let i=0;i<n;i++)out.push({x:X(x),y:n<2?310:310-span/2+span*i/(n-1),role})};
  out.push({x:X(55),y:310,role:'POR'});
  const dd=c.df==='Defender atrás'?-20:c.df==='Laterales ofensivos'?20:0;
@@ -506,6 +518,42 @@ bars('b3',[['Más fuerte',66,'',1],['Igualado',62],['Más débil',59]],80);
 bars('b4',[['Más fuerte',72,'',1],['Igualado',66],['Más débil',63]],80);
 bars('b5',[['Contra 6 atrás',68,'',1],['Contra 5 atrás',63],['Contra 4-3-3',58],['Contra 4-2-3-1',54]],80);
 
+/* informe del analista: Claude lee capturas o texto y rellena el formulario */
+{const REFK=['verde','azul','amarillo','naranja','rojo'];
+ const ask=`Eres un lector de informes de Online Soccer Manager (OSM). Te doy capturas o texto del informe del analista de datos o de la previa de un partido (puede estar en cualquier idioma).
+Extrae los datos del EQUIPO RIVAL (el que no es el del usuario; si no está claro, el que aparece como rival, oponente o "visitante/local" contrario al usuario) y, si aparecen, los del usuario.
+Responde SOLO con un objeto JSON con estas claves (null si no aparece; no inventes nada):
+{"formacion": una de ${JSON.stringify(FORMS.map(f=>f.id))} (si no indica A o B, devuelve la forma sin letra, por ejemplo "4-3-3"),
+ "plan": una de ["bandas","pases","contra","largo","tiro"] (Wing play/Juego por las bandas=bandas, Passing game/Juego de pases=pases, Counter attack/Contraataque=contra, Long ball/Pelotazo/Balón largo=largo, Shoot on sight/Disparar a puerta=tiro),
+ "rival_ataque": número, "rival_medio": número, "rival_defensa": número,
+ "mi_ataque": número, "mi_medio": número, "mi_defensa": número,
+ "juego_en_casa": true/false,
+ "arbitro": una de ${JSON.stringify(REFK)},
+ "otros": texto breve en español con lo demás útil del informe (agresividad, presión, estilo, tempo, tácticas de línea, fuera de juego, marcaje), o null}`;
+ const st=$('ans'),btn=$('anb');
+ btn.addEventListener('click',async()=>{
+  const files=[...$('anf').files].filter(f=>f.type.startsWith('image/')).slice(0,4),txt=$('ant').value.trim();
+  if(!files.length&&!txt){st.textContent='Sube una captura o pega el texto del informe.';return}
+  const sample=window.claude?.use?await window.claude.use('sample'):null;
+  if(!sample){st.textContent='Esta función solo funciona con la página abierta en Claude. Rellena los datos a mano.';return}
+  let images=[];
+  if(files.length){const lim=await sample.limits().catch(()=>({}));if(lim.images)images=files;else if(!txt){st.textContent='Aquí no se pueden leer imágenes: pega el texto del informe.';return}}
+  btn.disabled=true;st.textContent='Leyendo el informe…';
+  try{
+   const v=await sample.json(ask+(txt?`\n\nTexto del informe:\n${txt}`:''),{images,modelTier:'default'});
+   const done=[],setv=(id,val,lab)=>{const e=$(id);if(val==null||val==='')return;if(e.type==='number'){const n=Number(val);if(!isFinite(n)||n<30||n>140)return;e.value=Math.round(n)}else{if(![...e.options].some(o=>o.value===String(val)))return;e.value=String(val)}done.push(lab)};
+   const fv=typeof v?.formacion==='string'?v.formacion.toUpperCase().replace(/\s/g,''):null;
+   setv('rf',fv&&FM[fv]?fv:(fv&&FM[fv+'A']?fv+'A':null),'formación');
+   setv('rp',v?.plan,'plan de juego');
+   setv('ra',v?.rival_ataque,'su ataque');setv('rm',v?.rival_medio,'su medio');setv('rd',v?.rival_defensa,'su defensa');
+   setv('ma',v?.mi_ataque,'tu ataque');setv('mm',v?.mi_medio,'tu medio');setv('md',v?.mi_defensa,'tu defensa');
+   if(typeof v?.juego_en_casa==='boolean')setv('ven',v.juego_en_casa?'1':'-1','campo');
+   const ri=REFK.indexOf(v?.arbitro);if(ri>=0)setv('ref',String(ri),'árbitro');
+   run();
+   st.textContent=(done.length?'Rellenado: '+done.join(', ')+'. Revisa que esté bien.':'No encontré datos reconocibles en el informe.')+(typeof v?.otros==='string'&&v.otros?' Además: '+v.otros:'');
+  }catch(e){st.textContent=e?.code==='not_granted'?'No se dio permiso para usar a Claude en esta página.':e?.code==='rate_limited'?'Demasiadas consultas seguidas; prueba en un minuto.':'No pude leer el informe. Prueba con otra captura o pega el texto.'}
+  finally{btn.disabled=false}
+ });}
 /* ventajas: estimación con el mismo modelo de goles */
 {const E=(a,f)=>estimate({a,m:a,d:a},{a:75,m:75,d:75},1,f,1).W;
  const rows=[['Igualados, sin nada',E(75,1)],['+3 de media en tu once',E(78,1)],['Bonus de nacionalidad',E(75,1.03)],['Campo de entrenamiento',E(75,1.25)],['+3 de media y campo',E(78,1.25)],['Todo junto (+5, campo, nacionalidad)',E(80,1.25*1.03)]];
