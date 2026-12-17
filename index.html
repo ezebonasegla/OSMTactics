@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contratáctica OSM</title>
-<meta name="claude:search" content="Herramienta en español para Online Soccer Manager (OSM): eliges la formación y el plan de juego del rival, el árbitro, el campo y las medias de los dos equipos, y la página recomienda formación, plan, tácticas de línea, presión, estilo, tempo, entradas, marcaje y trampa del fuera de juego, con el porqué de cada ajuste. Muestra un campo con ambas alineaciones, una estimación de victoria, empate y derrota, una tabla de contratácticas por formación y un análisis de cómo OSM decide los partidos.">
+<meta name="claude:search" content="Herramienta en español para Online Soccer Manager (OSM): eliges la formación y el plan de juego del rival, el árbitro, el campo y las medias de los dos equipos, pulsas Calcular y la página recomienda formación, plan, tácticas de línea, presión, estilo, tempo, entradas, marcaje y trampa del fuera de juego, con el porqué de cada ajuste. Muestra un campo con ambas alineaciones, una estimación de victoria, empate y derrota, una tabla de contratácticas por formación y un análisis de cómo OSM decide los partidos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -39,6 +39,7 @@ select,input[type=number]{font:16px Barlow,sans-serif;min-height:44px;border-rad
 .rt{display:grid;grid-template-columns:5.2em repeat(3,minmax(0,1fr));gap:6px;align-items:center;font-size:14px}
 .rt b{font-weight:600;text-align:center}
 .note{font-size:13px;color:#bcd6c3}
+button{font:700 20px "Barlow Condensed",sans-serif;min-height:52px;border:0;border-radius:10px;background:var(--rival);color:#fff;cursor:pointer}button:hover{filter:brightness(1.08)}
 .stage{display:grid;gap:14px}
 svg.pitch{width:100%;height:auto;display:block;border-radius:14px}
 .res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px}
@@ -91,7 +92,7 @@ ul{padding-inline-start:1.2em;margin:0 0 1em}li{margin-bottom:.4em;max-width:70c
 <header class="band hero">
 <div class="wrap">
 <h1>Contratáctica OSM</h1>
-<p>Dime cómo juega tu rival, quién pita y qué medias tenéis; te digo cómo plantarte en Online Soccer Manager y por qué.</p>
+<p>Rellena los datos del rival en el panel, pulsa «Calcular cómo ganarle» y te digo cómo plantarte en Online Soccer Manager y por qué.</p>
 <div class="top">
 <form id="f" autocomplete="off">
 <fieldset>
@@ -117,6 +118,8 @@ ul{padding-inline-start:1.2em;margin:0 0 1em}li{margin-bottom:.4em;max-width:70c
 <label class="chk"><input type="checkbox" id="mnat">Tengo bonus de nacionalidad</label>
 <label class="chk"><input type="checkbox" id="rnat">El rival tiene bonus de nacionalidad</label>
 </fieldset>
+<button type="submit" id="go">Calcular cómo ganarle</button>
+<span class="note">El resultado también se actualiza solo al cambiar cualquier dato.</span>
 </form>
 
 <div class="stage">
@@ -441,7 +444,7 @@ $('ft').innerHTML=FORMS.map(f=>{
  return`<tr><td><b>${f.id}</b><small>${PLANS[f.plan][0]}</small></td><td>${cell(1,0)}</td><td>${cell(-1,0)}</td><td>${cell(-1,-.8)}</td></tr>`}).join('');
 
 $('f').addEventListener('input',run);$('f').addEventListener('change',run);
-$('f').addEventListener('submit',e=>e.preventDefault());
+$('f').addEventListener('submit',e=>{e.preventDefault();run();(innerWidth<900?$('pitch'):$('plan')).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
 run();
 }
 </script>
