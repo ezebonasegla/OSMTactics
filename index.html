@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contratáctica OSM</title>
-<meta name="claude:search" content="Herramienta en español para Online Soccer Manager (OSM): eliges la formación y el plan de juego del rival, el árbitro, el campo y las medias de los dos equipos, pulsas Calcular y la página recomienda formación, plan, tácticas de línea, presión, estilo, tempo, entradas, marcaje y trampa del fuera de juego, con el porqué de cada ajuste. Muestra un campo con ambas alineaciones, una estimación de victoria, empate y derrota, una tabla de contratácticas por formación y un análisis de cómo OSM decide los partidos.">
+<meta name="claude:search" content="Herramienta en español para Online Soccer Manager (OSM): eliges la formación y el plan de juego del rival, el árbitro, el campo y las medias de los dos equipos, pulsas Calcular y la página compara los tres duelos (tu ataque contra su defensa, medio contra medio, tu defensa contra su ataque), puntúa seis planteamientos y recomienda formación, plan, tácticas de línea, presión, estilo, tempo, entradas, marcaje y trampa del fuera de juego, con el porqué de cada ajuste. Muestra un campo con ambas alineaciones, una estimación de victoria, empate y derrota, una tabla de contratácticas por formación y un análisis de cómo OSM decide los partidos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -61,7 +61,6 @@ svg.pitch{width:100%;height:auto;display:block;border-radius:14px}
 .item .v{font:700 26px/1.1 "Barlow Condensed",sans-serif}
 .item p{font-size:15px;margin:.3em 0 0;color:var(--mute)}
 .planb{margin-top:30px;background:var(--soft);border-radius:14px;padding:18px;display:grid;gap:4px}
-.planb[hidden]{display:none}
 .planb .v{font:700 26px/1.1 "Barlow Condensed",sans-serif}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:22px 40px;margin-top:10px}
@@ -71,7 +70,7 @@ svg.pitch{width:100%;height:auto;display:block;border-radius:14px}
 .duels3 div{background:var(--bg);border-radius:10px;padding:12px}
 .duels3 b{display:block;font:700 22px "Barlow Condensed",sans-serif}
 .bars{display:grid;gap:8px;margin:8px 0 14px}
-.brow{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px}
+.brow{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px}
 .brow i{display:block;height:14px;border-radius:3px;background:var(--pitch)}
 .brow i.hi{background:var(--acc)}
 .brow span:last-child{text-align:end;font-weight:600}
@@ -118,7 +117,8 @@ ul{padding-inline-start:1.2em;margin:0 0 1em}li{margin-bottom:.4em;max-width:70c
 <label class="chk"><input type="checkbox" id="mnat">Tengo bonus de nacionalidad</label>
 <label class="chk"><input type="checkbox" id="rnat">El rival tiene bonus de nacionalidad</label>
 </fieldset>
-<button type="submit" id="go">Calcular cómo ganarle</button>
+<button type="button" id="go">Calcular cómo ganarle</button>
+<span class="note" id="done" role="status" style="font-weight:600;color:#fff;min-height:1.2em"></span>
 <span class="note">El resultado también se actualiza solo al cambiar cualquier dato.</span>
 </form>
 
@@ -245,7 +245,7 @@ ul{padding-inline-start:1.2em;margin:0 0 1em}li{margin-bottom:.4em;max-width:70c
 <section class="band" id="tabla" style="background:var(--soft)">
 <div class="wrap">
 <h2>Contratáctica rápida para cada formación rival</h2>
-<p>Generada con las mismas reglas que la herramienta, suponiendo que el rival juega el plan típico de su formación. Cada celda: tu formación y plan, luego presión / estilo / tempo.</p>
+<p>Generada con el mismo motor que la herramienta, con las tres líneas igualadas (o 3 puntos por debajo en la última columna) y el plan típico de cada formación. Con tus medias reales, la herramienta de arriba manda. Cada celda: tu formación y plan, luego presión / estilo / tempo.</p>
 <div class="tbl"><table class="stack"><thead><tr><th>Si el rival juega</th><th>En casa, igualados</th><th>Fuera, igualados</th><th>Fuera, más débil</th></tr></thead><tbody id="ft"></tbody></table></div>
 </div>
 </section>
@@ -256,6 +256,7 @@ ul{padding-inline-start:1.2em;margin:0 0 1em}li{margin-bottom:.4em;max-width:70c
 <h2>Qué puede fallar en esta recomendación</h2>
 <ul>
 <li>El motor de OSM es cerrado y cambia entre temporadas; estas reglas resumen el consenso de 2026/27, no valores oficiales.</li>
+<li>La puntuación de los seis planteamientos es una síntesis propia: parte de la base de la élite (4-3-3 por bandas) y la mueve según los tres duelos y el dibujo del rival. Los pesos son criterio, no datos medidos.</li>
 <li>La estimación de victoria usa solo medias, campo y bonus, con un modelo de goles sencillo. Sirve para comparar escenarios, no como cuota exacta.</li>
 <li>El efecto del bonus de nacionalidad no está publicado; el cálculo usa un 3 % como supuesto. El del campo de entrenamiento (25 %) es la cifra que maneja la comunidad.</li>
 <li>Un 4-3-3 necesita extremos y laterales con nivel. Si tu plantilla no los tiene, la alternativa prudente suele rendir más.</li>
@@ -295,35 +296,81 @@ const TK=[['Cuidadosas','Careful'],['Normales','Normal'],['Agresivas','Aggressiv
 const REF=['verde','azul','amarillo','naranja','rojo'];
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),R5=x=>Math.round(x);
 
-/* ---------- Reglas ----------
-   g: ventaja de nivel (0 = igualados, +1 = claramente mejor, -1 = claramente peor).
-   Basadas en los patrones publicados de 54 recomendaciones de élite (ver sección "Qué hace la élite"). */
-function sliders433(o,g){
- const f=o.f,gc=clamp(g,-1,1),deep=f.d>=5,wall=f.d>=6;
- const P=63+5*gc-(deep?4:0)-(wall?2:0);
- const S=66+5*gc+(o.ven==1?1:-1);
- const T=58+(deep?7:0)+(wall?3:0)-(o.plan==='tiro'&&f.d===4?4:0)+(gc>0?5*gc:-2*Math.abs(gc));
- return{pr:R5(clamp(P,48,76)),st:R5(clamp(S,51,79)),te:R5(clamp(T,47,75))};
+/* ---------- Motor ----------
+   Compara los tres duelos línea por línea y puntúa seis planteamientos.
+   d.A = tu ataque − su defensa, d.M = tu medio − su medio, d.D = tu defensa − su ataque (puntos de media).
+   g = ventaja global (0 igualados, +1 claramente mejor, −1 claramente peor). */
+const SETUPS={
+ bandas:{n:'4-3-3 por bandas',plan:'bandas'},
+ pases:{n:'4-4-2B de pases',plan:'pases',f:'4-4-2B'},
+ tiro:{n:'4-2-3-1 tirando a puerta',plan:'tiro',f:'4-2-3-1'},
+ contra:{n:'5 atrás al contraataque',plan:'contra',f:'5-2-3A'},
+ largo:{n:'4-2-4 con balón largo',plan:'largo',f:'4-2-4'},
+ cerrojo:{n:'5-4-1A cerrojo',plan:'contra',f:'5-4-1A'}};
+const exposed=o=>o.plan==='bandas'||o.plan==='pases'||(o.f.a>=3&&o.f.d<=4);
+function score(o){
+ const f=o.f,g=o.g,d=o.d,S={},n=x=>Math.round(Math.abs(x));
+ for(const k in SETUPS)S[k]={s:0,why:[]};
+ const add=(k,v,t)=>{S[k].s+=v;if(t)S[k].why.push([v,t])};
+ add('bandas',3);
+ if(f.d<=3)add('bandas',1.5,`su defensa de ${f.d} no cubre las dos bandas`);
+ if(f.w<.55)add('bandas',1,'su formación es estrecha y deja libres los costados');
+ if(f.d>=5)add('bandas',1,`la anchura estira su línea de ${f.d} defensas`);
+ if(d.D<=-4)add('bandas',-1.5,`su ataque supera a tu defensa por ${n(d.D)} y castigaría la espalda de tus laterales`);
+ if(f.a>=4)add('bandas',-1.5,`con ${f.a} delanteros rivales no te sobra ningún defensa`);
+ if(g<=-1&&o.ven==-1)add('bandas',-1,'fuera y muy inferior, abrirse es arriesgado');
+ if(d.A<=-4&&d.M<=-2)add('bandas',-1,'no ganas ni arriba ni en el medio');
+ if(d.A<=-6)add('bandas',-1,`tus extremos no superan a su defensa (${n(d.A)} puntos por debajo)`);
+ if(d.M<=-6)add('bandas',-.5,`pierdes el medio por ${n(d.M)}`);
+ add('pases',1);
+ if(d.M>=4)add('pases',2.5,`tu medio gana el duelo por ${n(d.M)} puntos`);
+ if(d.M>=8)add('pases',1);
+ if(d.M<0)add('pases',-2,`tu medio pierde por ${n(d.M)}`);
+ if(o.plan==='tiro')add('pases',.5,'le quitas el balón a quien vive de disparar');
+ if(f.m>=5&&d.M<6)add('pases',-1,`sus ${f.m} medios te disputan la posesión`);
+ add('tiro',.5);
+ if(d.A<=-3)add('tiro',2,`tu ataque pierde por ${n(d.A)} contra su defensa: mejor muchos disparos que esperar la ocasión clara`);
+ if(d.M>=0&&d.A<=-3)add('tiro',.5,'tu medio aguanta y alimenta a los tiradores');
+ if(d.A<=-8)add('tiro',1);
+ if(f.d>=5)add('tiro',-1,'contra una defensa poblada el disparo lejano rinde menos');
+ if(g<=-.5)add('contra',1.5,'eres más débil y te conviene un partido de pocas ocasiones');
+ if(g<=-1)add('contra',1);
+ if(d.D<=-3)add('contra',1.5,`su ataque supera a tu defensa por ${n(d.D)}: con cinco atrás lo igualas`);
+ if(exposed(o))add('contra',1.5,'el rival se vuelca y deja espacio a su espalda');
+ if(f.a>=4)add('contra',2.5,`con cinco atrás te sobra un hombre ante sus ${f.a} delanteros`);
+ if(f.d>=5||o.plan==='contra')add('contra',-2.5,'el rival también espera atrás: dos equipos aguardando un error favorecen al mejor');
+ if(g>=.5)add('contra',-2,'siendo mejor, esperar atrás es regalarle el partido');
+ if(d.M<=-4)add('largo',2,`pierdes el medio por ${n(d.M)}: el balón largo te lo salta`);
+ if(d.M<=-8)add('largo',1);
+ if(d.A>=2)add('largo',1,`tu ataque supera su defensa por ${n(d.A)}`);
+ if(d.A<=-2)add('largo',-1,'sin un ataque mejor que su defensa, el balón largo muere arriba');
+ if(f.d>=5)add('largo',-1.5,'su defensa hundida no deja espacio a la espalda');
+ add('cerrojo',-1);
+ if(g<=-1.5)add('cerrojo',3.5,'la diferencia de nivel es grande: limitar ocasiones es lo primero');
+ if(g<=-2.5)add('cerrojo',2.5,'ni la contra alcanza con tanta diferencia: hay que cerrarse');
+ if(g>-1)add('cerrojo',-2);
+ return Object.entries(S).map(([k,v])=>({k,...v})).sort((a,b)=>b.s-a.s);
 }
+const BASE={bandas:[63,66,58],pases:[66,62,46],tiro:[58,58,60],contra:[50,46,68],largo:[56,55,72],cerrojo:[42,34,58]};
+const LINES={bandas:['Solo atacar',null,'Defender atrás'],pases:['Apoyar al medio','Mantener posición','Defender atrás'],tiro:['Solo atacar',null,'Defender atrás'],contra:['Solo atacar','Proteger la defensa','Defender atrás'],largo:['Solo atacar','Mantener posición','Defender atrás'],cerrojo:['Solo atacar','Proteger la defensa','Defender atrás']};
 function tackling(ref,pr){let i=[2,2,1,1,0][ref];if(pr<55)i=Math.min(2,i+1);return i}
-function recommend(o){
- const f=o.f,g=o.g;
- const prudent=(f.a>=4&&g<.5);
- let c;
- if(prudent){
-  c={f:FM['5-2-3A'],label:'5-2-3',plan:'contra',fw:'Solo atacar',mf:'Proteger la defensa',df:'Defender atrás',pr:R5(clamp(52+4*g,46,60)),st:R5(clamp(48+5*g,40,58)),te:66};
- }else{
-  const A=(f.d>=5&&f.a<=1)||f.d<=3||(o.ven==1&&f.d===4&&f.m<=4&&f.a<=2);
-  const s=sliders433(o,g);
-  const hold=f.d>=6||(g>=.5&&f.a===2);
-  c={f:FM[A?'4-3-3A':'4-3-3B'],label:A?'4-3-3A':'4-3-3B',plan:'bandas',fw:'Solo atacar',mf:hold?'Mantener posición':'Proteger la defensa',df:'Defender atrás',...s};
- }
- c.mk=c.f.d>f.a?'Zonal':'Al hombre';
- c.off=!prudent&&(o.plan==='contra'||o.plan==='largo')&&f.a<=1&&f.d>=5&&g>=.5;
+function build(k,o){
+ const f=o.f,g=o.g,gc=clamp(g,-1,1),d=o.d,[p0,s0,t0]=BASE[k];
+ let fid=SETUPS[k].f;
+ if(k==='bandas')fid=((f.d>=5&&f.a<=1)||f.d<=3||(o.ven==1&&f.d===4&&f.m<=4&&f.a<=2))?'4-3-3A':'4-3-3B';
+ if(k==='contra'&&f.m>=5&&f.a<=2)fid='5-3-2';
+ const F=FM[fid],L=LINES[k];
+ const P=p0+5*gc-(f.d>=5?4:0)-(f.d>=6?2:0)+(o.plan==='pases'?3:0)-(o.plan==='largo'?4:0);
+ const S=s0+5*gc+(o.ven==1?1:-1);
+ const T=t0+(f.d>=5?6:0)+(f.d>=6?3:0)-(o.plan==='tiro'&&f.d===4?3:0)+(gc>0?4*gc:-2*Math.abs(gc));
+ const c={k,f:F,label:fid,plan:SETUPS[k].plan,fw:L[0],mf:L[1]||((f.d>=6||(g>=.5&&d.D>=0))?'Mantener posición':'Proteger la defensa'),df:L[2],
+  pr:R5(clamp(P,40,76)),st:R5(clamp(S,30,79)),te:R5(clamp(T,45,78))};
+ c.mk=F.d>f.a?'Zonal':'Al hombre';
+ c.off=F.d===4&&(o.plan==='largo'||o.plan==='contra')&&f.a<=2&&d.D>=3;
  c.tk=tackling(o.ref,c.pr);
- c.prudent=prudent;
  return c;
 }
+function recommend(o){const sc=score(o);return{c:build(sc[0].k,o),alt:build(sc[1].k,o),sc}}
 
 /* ---------- Estimación de resultado ---------- */
 const FACT=[1,1,2,6,24,120,720,5040,40320,362880,3628800];
@@ -368,23 +415,25 @@ function drawPitch(me,op){
 }
 
 /* ---------- Explicaciones ---------- */
-function reasons(c,o){
- const f=o.f,g=o.g,lvl=g>=.5?'más fuerte':g<=-.5?'más débil':'igualado';
- const r={};
- if(c.prudent)r.f=`El rival juega con ${f.a} delanteros: con cuatro defensas no te sobraría ninguno. Cinco atrás te dan el defensa libre y tus tres puntas atacan su defensa de ${f.d}, que es la parte débil de un dibujo tan ofensivo.`;
- else if(c.label==='4-3-3A')r.f=f.d>=5?`Contra ${f.d} defensas cerrados hace falta anchura: la versión A sube a los laterales y estira su línea de atrás, y con un solo delantero rival el riesgo a tu espalda es pequeño.`:f.d<=3?`Su defensa de tres no puede cubrir las dos bandas: el 4-3-3A carga los costados con extremos y laterales.`:`En casa y contra un rival de ${f.a} delanteros puedes permitirte la versión A, la más ancha, para castigar sus bandas.`;
- else r.f=`El 4-3-3B mantiene la amenaza por fuera pero es más paciente antes de abrir a banda, así que deja menos espacio a la espalda de tus laterales${f.a>=3?` frente a sus ${f.a} delanteros`:''}${o.ven==-1?', algo que fuera de casa se agradece':''}.`;
- r.plan=c.plan==='bandas'?`Con cuatro defensas, la élite ataca por las bandas en 52 de 54 recomendaciones; ${f.w<.6?'además, su formación es estrecha y no protege los costados.':'obliga a su defensa a abrirse y deja huecos para los centros.'}`:'Con cinco defensas el plan natural es defender junto y salir rápido a la espalda de un rival que se vuelca.';
- r.fw='Los delanteros se quedan arriba para fijar a sus centrales y recibir la contra. Es la opción de la élite en todas sus recomendaciones.';
- r.mf=c.mf==='Mantener posición'?(f.d>=6?'Contra seis defensas no hay contra que temer: los medios mantienen su zona para seguir llegando.':'Eres más fuerte y su ataque es corto: los medios sostienen la posición y el ritmo.'):`Los medios cubren el lado débil de tu equipo, la defensa${g<=-.5?', que es lo que más necesitas siendo el más débil':''}. «Subir» resta atrás sin sumar arriba.`;
- r.df='Línea compacta y atrás: la élite la usa en las 54 recomendaciones. Es lo que te protege del contraataque cuando tus extremos atacan.';
- r.pr=`${c.pr>=65?'Puedes presionar arriba porque perder el balón te cuesta poco.':c.pr<=56?'Presión contenida para no abrir espacio a la espalda de tu medio.':'Presión media-alta, la habitual en la élite.'} ${f.d>=5?'Contra cinco o más defensas presionar mucho rinde menos: no salen jugando.':''}`.trim();
- r.st=`${c.st>=70?'Estilo ofensivo: tu ventaja permite mandar más gente arriba.':c.st<=60?'Estilo moderado: sin ventaja de nivel, dejar espacio sale caro.':'Estilo ofensivo moderado, la base de un 4-3-3 por bandas.'}`;
- if(c.prudent)r.st='Estilo defensivo: esperas su error y sales rápido, sin regalar espacio.';
- r.te=c.prudent?'Tempo alto: el contraataque necesita llegar antes de que el rival se reordene.':f.d>=5?'Tempo alto para romper una defensa poblada antes de que se ordene.':o.plan==='tiro'?'Tempo más lento: contra un 4 atrás que tira de lejos conviene tener tú el balón.':g<0?'Tempo contenido: contra mejores jugadores, perder balones rápido alimenta su contra.':'Tempo medio: conservas la pelota sin dejar de verticalizar.';
+function reasons(c,o,top){
+ const f=o.f,g=o.g,r={};
+ r.f={bandas:c.label==='4-3-3A'?'La versión A sube a los laterales y carga las dos bandas: la más ancha de las dos.':'La versión B amenaza por fuera pero es más paciente antes de abrir a banda, así que deja menos espacio a la espalda de tus laterales.',
+  pases:'El rombo del 4-4-2B junta cuatro medios por dentro para quedarte con la pelota.',
+  tiro:'El 4-2-3-1 llena el medio y deja tres tiradores en la frontal.',
+  contra:c.label==='5-3-2'?`Cinco atrás y tres medios para no ceder el centro a sus ${f.m} medios.`:'Cinco atrás te dan un defensa libre y tres puntas salen a la contra contra una defensa adelantada.',
+  largo:'Cuatro delanteros reciben directamente, sin pasar por el medio.',
+  cerrojo:'Cinco defensas y cuatro medios cierran los espacios; un solo punta queda para la contra.'}[c.k];
+ const pos=top.why.filter(w=>w[0]>0).map(w=>w[1]);
+ r.plan=(pos.length?'Por qué: '+pos.join('; ')+'.':'Ningún duelo se desequilibra, así que va la opción base de la élite: 52 de sus 54 recomendaciones atacan por las bandas.');
+ r.fw=c.fw==='Solo atacar'?'Los delanteros se quedan arriba para fijar a sus centrales y recibir la contra. La élite lo usa en todas sus recomendaciones.':'Los delanteros bajan a combinar y suman un hombre más en la posesión.';
+ r.mf=c.mf==='Mantener posición'?(f.d>=6?'Contra seis defensas no hay contra que temer: los medios mantienen su zona para seguir llegando.':c.k==='pases'||c.k==='largo'?'Los medios sostienen su zona: ni regalas espacio ni renuncias a llegar.':'Eres más fuerte y tu defensa aguanta su ataque: los medios sostienen la posición y el ritmo.'):`Los medios tapan delante de tu defensa${o.d.D<0?', que pierde su duelo contra su ataque':''}. «Subir» resta atrás sin sumar arriba.`;
+ r.df='Línea compacta y atrás: la élite la usa en las 54 recomendaciones. Te protege de la contra cuando atacas.';
+ r.pr=(c.pr>=65?'Puedes presionar arriba porque perder el balón te cuesta poco.':c.pr<=50?'Presión baja: esperas en bloque y no abres espacio a tu espalda.':'Presión media.')+(o.plan==='pases'?' Contra un rival de pases, presionar le corta la salida.':o.plan==='largo'?' Contra el balón largo presionar sirve poco: el balón te pasa por encima.':f.d>=5?' Contra cinco o más defensas presionar rinde menos: no salen jugando.':'');
+ r.st=c.st>=68?'Estilo ofensivo: tu nivel permite mandar más gente arriba.':c.st<=48?'Estilo defensivo: esperas su error y sales rápido, sin regalar espacio.':'Estilo equilibrado hacia el ataque, sin abrirte de más.';
+ r.te=c.te>=66?(f.d>=5?'Tempo alto para romper una defensa poblada antes de que se ordene.':'Tempo alto: llegas antes de que el rival se reordene.'):c.te<=50?'Tempo lento: con la pelota en tu poder, el rival no corre.':g<0?'Tempo contenido: contra mejores jugadores, perder balones rápido alimenta su contra.':'Tempo medio: conservas la pelota sin dejar de buscar el área.';
  r.tk=`Árbitro ${REF[o.ref]}: ${['casi no saca tarjetas','tolera mucho','empieza a sacar rojas','castiga las entradas duras','expulsa con facilidad'][o.ref]}${c.pr<55?'; con presión baja se sube un escalón para seguir recuperando':''}. Nunca temerarias: una roja cuesta más de lo que ganas.`;
  r.mk=c.mk==='Zonal'?`Tienes ${c.f.d} defensas contra ${f.a} delantero${f.a>1?'s':''}: te sobra al menos uno, así que cada uno cubre su zona.`:`Tus ${c.f.d} defensas no superan a sus ${f.a} delanteros: sin hombre libre, cada uno sigue a su par.`;
- r.off=c.off?'Rival que contragolpea con un solo punta y tú eres mejor: es el raro caso en que la élite activa la trampa.':o.plan==='tiro'?'Nunca contra quien tira a puerta: dispara antes de que tu línea suba.':'La élite la deja desactivada en 52 de 54 partidos: cuando falla, el delantero se queda solo ante tu portero.';
+ r.off=c.off?'Su plan vive del pase al espacio, tiene pocos delanteros y tu defensa es mejor que su ataque: la trampa les corta la jugada.':o.plan==='tiro'?'Nunca contra quien tira a puerta: dispara antes de que tu línea suba.':'Desactivada: cuando falla, el delantero queda solo ante tu portero. La élite solo la activa en 2 de 54 partidos.';
  return r;
 }
 
@@ -403,30 +452,29 @@ function run(){
  const R={a:num('ma',74),m:num('mm',72),d:num('md',73)},Ro={a:num('ra',78),m:num('rm',76),d:num('rd',75)};
  const ven=+$('ven').value,ref=+$('ref').value,f=FM[$('rf').value];
  const Fm=($('mtc').checked?1.25:1)*($('mnat').checked?1.03:1),Fr=($('rtc').checked?1.25:1)*($('rnat').checked?1.03:1);
- const gap=((R.a+R.m+R.d)-(Ro.a+Ro.m+Ro.d))/3;
- const g=gap/4+4*Math.log(Fm/Fr);
+ const bp=16*Math.log(Fm/Fr),gap=((R.a+R.m+R.d)-(Ro.a+Ro.m+Ro.d))/3;
+ const g=(gap+bp)/4,d={A:R.a-Ro.d+bp,M:R.m-Ro.m+bp,D:R.d-Ro.a+bp};
  const plan=$('rp').value==='?'?f.plan:$('rp').value;
- const o={f,plan,ven,ref,g};
- const c=recommend(o),W=reasons(c,o),e=estimate(R,Ro,ven,Fm,Fr);
+ const o={f,plan,ven,ref,g,d};
+ const {c,alt,sc}=recommend(o),W=reasons(c,o,sc[0]),e=estimate(R,Ro,ven,Fm,Fr);
  drawPitch(c,{f,label:f.id,fw:'',mf:'',df:''});
  $('pw').textContent=pct(e.W);
  $('wdl').innerHTML=`<div class="w" style="width:${e.W*100}%">${e.W>.12?'V '+pct(e.W):''}</div><div class="d" style="width:${e.D*100}%">${e.D>.12?'E '+pct(e.D):''}</div><div class="l" style="width:${e.L*100}%">${e.L>.12?'D '+pct(e.L):''}</div>`;
  $('xg').textContent=`Goles esperados ${f2(e.xm)} a ${f2(e.xo)}. Calculado con medias, campo y bonus; la táctica bien elegida inclina esta balanza unos puntos.`;
- const lvl=g>=.5?'más fuerte':g<=-.5?'más débil':'igualado';
  $('sum').innerHTML=[['Formación',c.label],['Plan',PLANS[c.plan][0]],['Líneas',`${c.fw} · ${c.mf} · ${c.df}`],['Sliders',`Presión ${c.pr} · Estilo ${c.st} · Tempo ${c.te}`],['Defensa',`${TK[c.tk][0]} · ${c.mk} · ${c.off?'Con':'Sin'} fuera de juego`]].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
  $('ptitle').textContent=`Juega ${c.label} con ${PLANS[c.plan][0].toLowerCase()}`;
- $('plead').textContent=`Sobre el papel ${g>=.5||g<=-.5?'eres '+lvl:'estáis igualados'} (${gap>=0?'+':''}${gap.toFixed(1).replace('.',',')} de media por línea${Fm!==Fr?', con los bonus incluidos en la valoración':''}). El rival juega ${f.id}${$('rp').value==='?'?' y se asume su plan típico, '+PLANS[plan][0].toLowerCase():' con '+PLANS[plan][0].toLowerCase()}.`;
+ const sg=x=>(x>=0?'+':'−')+Math.abs(x).toFixed(1).replace('.',',');
+ $('plead').textContent=`Duelos: tu ataque contra su defensa ${sg(d.A)}, medio contra medio ${sg(d.M)}, tu defensa contra su ataque ${sg(d.D)}${Fm!==Fr?' (con los bonus incluidos)':''}. ${g>=.5?'Eres más fuerte':g<=-.5?'Eres más débil':'Estáis igualados'}; el rival juega ${f.id} con ${PLANS[plan][0].toLowerCase()}${$('rp').value==='?'?' (su plan típico)':''}.`;
  const items=[['Formación',c.label,W.f],['Plan de juego',PLANS[c.plan][0],W.plan+` (${PLANS[c.plan][1]})`],
-  ['Delanteros',c.fw,W.fw+' (Attack only)'],['Medios',c.mf,W.mf+(c.mf==='Mantener posición'?' (Stay in position)':' (Protect the defence)')],['Defensas',c.df,W.df+' (Defend deep)'],
+  ['Delanteros',c.fw,W.fw],['Medios',c.mf,W.mf],['Defensas',c.df,W.df],
   ['Presión',c.pr,W.pr],['Estilo',c.st,W.st],['Tempo',c.te,W.te],
   ['Entradas',TK[c.tk][0],W.tk+` (${TK[c.tk][1]})`],['Marcaje',c.mk,W.mk],['Trampa del fuera de juego',c.off?'Sí':'No',W.off]];
  $('sheet').innerHTML=items.map(([h,v,p])=>`<div class="item"><h3>${h}</h3><div class="v">${v}</div><p>${p}</p></div>`).join('');
- const pb=$('planb');
- if(!c.prudent&&(g<=-.5||(ven==-1&&g<0))){
-  const pr=R5(clamp(52+4*g,46,60)),st=R5(clamp(48+5*g,40,58)),tk=TK[tackling(ref,pr)][0];
-  pb.hidden=false;
-  pb.innerHTML=`<h3 style="margin:0">Plan B prudente</h3><div class="v">5-2-3 contraataque · Presión ${pr} · Estilo ${st} · Tempo 66</div><p style="margin:0">Solo atacar · Proteger la defensa · Defender atrás · ${tk} · Zonal · Sin fuera de juego. Los propios mánagers de élite avisan de que, fuera y siendo más débil, el 4-3-3 es arriesgado porque el rival castiga la espalda de tus laterales; el 5-2-3 al contragolpe es la opción segura. Elígelo si tus laterales son lentos o si un empate te vale.</p>`;
- }else pb.hidden=true;
+ const lo=Math.min(...sc.map(x=>x.s)),hi=Math.max(...sc.map(x=>x.s)),span=Math.max(1,hi-lo);
+ const lab=x=>{const b=build(x.k,o);return x.k==='bandas'||x.k==='contra'?`${b.label} ${PLANS[b.plan][0].toLowerCase()}`:SETUPS[x.k].n};
+ $('planb').innerHTML=`<h3 style="margin:0 0 6px">Los seis planteamientos, puntuados para este partido</h3>`+
+  `<div class="bars">${sc.map((x,i)=>`<div class="brow"><span>${lab(x)}</span><i class="${i?'':'hi'}" style="width:${8+92*(x.s-lo)/span}%"></i><span>${x.s.toFixed(1).replace('.',',')}</span></div>`).join('')}</div>`+
+  `<p style="margin:0"><b>Alternativa: ${alt.label} con ${PLANS[alt.plan][0].toLowerCase()}</b> · ${alt.fw} · ${alt.mf} · ${alt.df} · Presión ${alt.pr} · Estilo ${alt.st} · Tempo ${alt.te} · ${TK[alt.tk][0]} · ${alt.mk}. ${(sc[1].why.filter(w=>w[0]>0).map(w=>w[1]).join('; ')||'Es la segunda mejor puntuada').replace(/^./,m=>m.toUpperCase())}.</p>`;
  save();
 }
 
@@ -440,11 +488,14 @@ bars('b5',[['Contra 6 atrás',68,'',1],['Contra 5 atrás',63],['Contra 4-3-3',58
 
 /* tabla por formación */
 $('ft').innerHTML=FORMS.map(f=>{
- const cell=(ven,g)=>{const c=recommend({f,plan:f.plan,ven,ref:2,g});return`${c.label} · ${PLANS[c.plan][0]}<small>${c.pr} / ${c.st} / ${c.te} · ${c.mf}</small>`};
+ const cell=(ven,g)=>{const x=4*g,{c}=recommend({f,plan:f.plan,ven,ref:2,g,d:{A:x,M:x,D:x}});return`${c.label} · ${PLANS[c.plan][0]}<small>${c.pr} / ${c.st} / ${c.te} · ${c.mf}</small>`};
  return`<tr><td><b>${f.id}</b><small>${PLANS[f.plan][0]}</small></td><td>${cell(1,0)}</td><td>${cell(-1,0)}</td><td>${cell(-1,-.8)}</td></tr>`}).join('');
 
+const go=()=>{run();const n=$('done');n.textContent='Recomendación actualizada';clearTimeout(go.t);go.t=setTimeout(()=>n.textContent='',2500);
+ (innerWidth<900?$('pitch'):$('plan')).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+$('go').addEventListener('click',go);
 $('f').addEventListener('input',run);$('f').addEventListener('change',run);
-$('f').addEventListener('submit',e=>{e.preventDefault();run();(innerWidth<900?$('pitch'):$('plan')).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+$('f').addEventListener('submit',e=>{e.preventDefault();go()});
 run();
 }
 </script>
