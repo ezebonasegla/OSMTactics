@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contratáctica OSM</title>
-<meta name="claude:search" content="Herramienta en español para Online Soccer Manager (OSM): eliges la formación y el plan de juego del rival, el árbitro, el campo y las medias de los dos equipos, pulsas Calcular y la página compara los tres duelos (tu ataque contra su defensa, medio contra medio, tu defensa contra su ataque), puntúa seis planteamientos y recomienda formación, plan, tácticas de línea, presión, estilo, tempo, entradas, marcaje y trampa del fuera de juego, con el porqué de cada ajuste. Muestra un campo con ambas alineaciones, una estimación de victoria, empate y derrota, una tabla de contratácticas por formación y un análisis de cómo OSM decide los partidos.">
+<meta name="claude:search" content="Herramienta en español para Online Soccer Manager (OSM): eliges la formación y el plan de juego del rival, el árbitro, el campo y las medias de los dos equipos, pulsas Calcular y la página compara los tres duelos (tu ataque contra su defensa, medio contra medio, tu defensa contra su ataque), puntúa seis planteamientos y recomienda formación, plan, tácticas de línea, presión, estilo, tempo, entradas, marcaje y trampa del fuera de juego, con el porqué de cada ajuste. Muestra un campo con ambas alineaciones, una estimación de victoria, empate y derrota, una tabla de contratácticas por formación un análisis de cómo OSM decide los partidos y las ventajas legítimas que más suman (no hay trucos para ganar siempre).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -139,7 +139,7 @@ ul{padding-inline-start:1.2em;margin:0 0 1em}li{margin-bottom:.4em;max-width:70c
 </header>
 
 <nav class="scroll" aria-label="Secciones">
-<a href="#plan">Tu plan</a><a href="#motor">Cómo decide OSM</a><a href="#practica">Qué hace la élite</a><a href="#tabla">Contra cada formación</a><a href="#limites">Límites y fuentes</a>
+<a href="#plan">Tu plan</a><a href="#hack">¿Truco para ganar?</a><a href="#motor">Cómo decide OSM</a><a href="#practica">Qué hace la élite</a><a href="#tabla">Contra cada formación</a><a href="#limites">Límites y fuentes</a>
 </nav>
 
 <main>
@@ -149,6 +149,25 @@ ul{padding-inline-start:1.2em;margin:0 0 1em}li{margin-bottom:.4em;max-width:70c
 <p id="plead"></p>
 <div class="sheet" id="sheet"></div>
 <div class="planb" id="planb"></div>
+</div>
+</section>
+
+<section class="band dark" id="hack">
+<div class="wrap">
+<h2>¿Hay un truco para ganar siempre? No; hay ocho ventajas que se suman</h2>
+<p>OSM se calcula en sus servidores: no hay programa, APK modificada ni «táctica imbatible» que gane todos los partidos. Los generadores de monedas y las apps de trucos son robo de cuentas o motivo de baneo. Y aunque hicieras todo bien, el motor reparte probabilidades: incluso siendo muy superior pierdes algún partido. Lo que sí existe es una lista de ventajas legítimas. Juntas llevan un partido igualado de ganar menos de la mitad de las veces a ganar unas tres de cada cuatro.</p>
+<h3>Cuánto mueve cada una (estimación de esta página, partido igualado en casa)</h3>
+<div class="bars" id="hb"></div>
+<div class="steps" style="margin-top:18px">
+<section><h3>1. Sube las medias de tu once</h3><p>Es la palanca más grande: el motor compara línea contra línea. Entrena a los jóvenes (ganan más por sesión), juega amistosos (cada uno mejora a los jugadores, sin lesiones ni rojas) y ficha para la línea más floja. Tres puntos de media pesan más que cualquier slider.</p></section>
+<section><h3>2. Guarda el campo de entrenamiento para los partidos que deciden</h3><p>Alrededor de un 25 % más de rendimiento en el siguiente partido, según la comunidad. Solo tienes 6 por liga y cada uno cuesta más, así que úsalo en el derbi, la final o el rival directo, no en un partido que ya ibas a ganar. Hazlo después de un entrenamiento secreto y el rival no recibe el aviso.</p></section>
+<section><h3>3. Juega con información y escóndele la tuya</h3><p>Manda al analista de datos: vuelve en una hora con su alineación, su plan y su agresividad. Pon esos datos aquí y juegas con su táctica a la vista. Al revés, el entrenamiento secreto bloquea sus espías (y suma en torno a un 2,5 %), así que no puede preparar una contratáctica contra ti.</p></section>
+<section><h3>4. Contratáctica para cada rival</h3><p>La herramienta de arriba. Cambia la táctica en cada partido: copiar una «táctica ganadora» funciona contra un rival y se hunde contra el siguiente.</p></section>
+<section><h3>5. Once en condiciones</h3><p>Antes de cada partido: fuera los cansados, los lesionados y los sancionados, y cada jugador en su posición natural. Es el paso que más se olvida y el que más puntos regala.</p></section>
+<section><h3>6. Entradas según el árbitro</h3><p>Una roja te deja con diez y te quita al jugador en las jornadas siguientes. Con verde o azul se puede ir fuerte; con naranja o rojo, normales.</p></section>
+<section><h3>7. Bonus de nacionalidad</h3><p>Seis titulares del mismo país lo activan. No hay cifra oficial ni aviso en pantalla, pero si tu once casi lo cumple, es gratis.</p></section>
+<section><h3>8. Especialistas bien puestos</h3><p>Capitán: el más veterano que sea titular. Penaltis: el delantero con más ataque. Faltas y córners: tu mejor medio ofensivo, nunca un central ni tu goleador. Revísalos cada vez que rotes.</p></section>
+</div>
 </div>
 </section>
 
@@ -267,6 +286,7 @@ ul{padding-inline-start:1.2em;margin:0 0 1em}li{margin-bottom:.4em;max-width:70c
 <p>Ninguna es oficial y a veces discrepan, por ejemplo sobre la trampa del fuera de juego contra balón largo.</p>
 <ul>
 <li><a href="https://www.osmnextlevel.com/en/osm-tactics/">OSM Next Level: guía de tácticas 2026/27</a> y sus guías de <a href="https://www.osmnextlevel.com/guides/osm-pressing-guide/">presión</a>, <a href="https://www.osmnextlevel.com/guides/osm-style-of-play-guide/">estilo</a>, <a href="https://www.osmnextlevel.com/guides/osm-tempo-guide/">tempo</a>, <a href="https://www.osmnextlevel.com/guides/osm-line-tactics-guide/">líneas</a>, <a href="https://www.osmnextlevel.com/guides/osm-marking-guide/">marcaje</a>, <a href="https://www.osmnextlevel.com/guides/osm-offside-trap-guide/">fuera de juego</a> y <a href="https://www.osmnextlevel.com/guides/osm-tackling-guide/">entradas</a></li>
+<li><a href="https://www.osmnextlevel.com/blog/osm-unbeatable-tactic/">OSM Next Level: ¿existe una táctica imbatible?</a>, <a href="https://www.osmnextlevel.com/blog/osm-money-cheat-truth/">trucos de dinero</a>, <a href="https://www.osmnextlevel.com/blog/osm-training-guide-2026/">entrenamiento</a>, <a href="https://www.osmnextlevel.com/blog/osm-pre-match-checklist/">lista previa al partido</a> y <a href="https://www.osmnextlevel.com/blog/osm-specialists-guide/">especialistas</a></li>
 <li><a href="https://osmhelper.com/guideline/">OSM Helper: guía completa (árbitros, entrenamientos, nacionalidad, analista)</a></li>
 <li><a href="https://forum.onlinesoccermanager.com/topic/76401/osm-tactical-roadmap-building-your-own-winning-system">Foro oficial de OSM: OSM Tactical Roadmap</a> y <a href="https://forum.onlinesoccermanager.com/topic/70081/what-s-the-logic-behind-tactics">What's the logic behind tactics?</a></li>
 <li><a href="https://osmtacticsassistant.com/game-plan">OSM Tactics Assistant: planes de juego</a> y <a href="https://osmtacticsassistant.com/line-tactics">tácticas de línea</a></li>
@@ -486,6 +506,10 @@ bars('b3',[['Más fuerte',66,'',1],['Igualado',62],['Más débil',59]],80);
 bars('b4',[['Más fuerte',72,'',1],['Igualado',66],['Más débil',63]],80);
 bars('b5',[['Contra 6 atrás',68,'',1],['Contra 5 atrás',63],['Contra 4-3-3',58],['Contra 4-2-3-1',54]],80);
 
+/* ventajas: estimación con el mismo modelo de goles */
+{const E=(a,f)=>estimate({a,m:a,d:a},{a:75,m:75,d:75},1,f,1).W;
+ const rows=[['Igualados, sin nada',E(75,1)],['+3 de media en tu once',E(78,1)],['Bonus de nacionalidad',E(75,1.03)],['Campo de entrenamiento',E(75,1.25)],['+3 de media y campo',E(78,1.25)],['Todo junto (+5, campo, nacionalidad)',E(80,1.25*1.03)]];
+ $('hb').innerHTML=rows.map(([l,w],i)=>`<div class="brow"><span>${l}</span><i class="${i===rows.length-1?'hi':''}" style="width:${w*100}%;background:${i===rows.length-1?'var(--rival)':'#fff'}"></i><span>${pct(w)}</span></div>`).join('')+'<span class="note">Victoria estimada con el modelo de goles de esta página. La contratáctica no entra en la cuenta: su efecto no está medido.</span>';}
 /* tabla por formación */
 $('ft').innerHTML=FORMS.map(f=>{
  const cell=(ven,g)=>{const x=4*g,{c}=recommend({f,plan:f.plan,ven,ref:2,g,d:{A:x,M:x,D:x}});return`${c.label} · ${PLANS[c.plan][0]}<small>${c.pr} / ${c.st} / ${c.te} · ${c.mf}</small>`};
